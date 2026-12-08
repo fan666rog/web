@@ -9,7 +9,7 @@ exit /b
 #>
 
 # ==============================================================================
-# ⚡ 智慧自動關機助手 v1.6.7 (純綠色無痕版 - 精簡四狀態機 + 雙綠燈漏斗積分引擎)
+# ⚡ 智慧自動關機助手 v1.6.8 (純綠色無痕版 - 精簡四狀態機 + 雙綠燈漏斗積分引擎)
 #    Designed by fan666rog | https://github.com/fan666rog/web
 # ==============================================================================
 
@@ -33,9 +33,9 @@ Add-Type -AssemblyName System.Drawing
 
 # --- 1. 純記憶體反射載入 Windows 底層 API (零 Temp 編譯垃圾 + 精準 U1 布林封送) ---
 $domain = [AppDomain]::CurrentDomain
-$dynAsm = New-Object System.Reflection.AssemblyName('Win32IdleMemAsmV167')
+$dynAsm = New-Object System.Reflection.AssemblyName('Win32IdleMemAsmV168')
 $asmBuilder = $domain.DefineDynamicAssembly($dynAsm, [System.Reflection.Emit.AssemblyBuilderAccess]::Run)
-$modBuilder = $asmBuilder.DefineDynamicModule('Win32IdleMemModV167')
+$modBuilder = $asmBuilder.DefineDynamicModule('Win32IdleMemModV168')
 $typeBuilder = $modBuilder.DefineType('Win32Api', [System.Reflection.TypeAttributes]::Public -bor [System.Reflection.TypeAttributes]::Class)
 
 $marshalAttrCtor = [System.Runtime.InteropServices.MarshalAsAttribute].GetConstructor([Type[]]@([System.Runtime.InteropServices.UnmanagedType]))
@@ -324,7 +324,7 @@ function Load-IniConfig {
                     } elseif ($k -eq "PreNotifyMins") {
                         $legacyMins = 0
                         if ([int]::TryParse($v, [ref]$legacyMins)) {
-                            $cfg.PreNotifySecs = [Math]::Max(15, [Math]::Min(600, $legacyMins * 60))
+                            $cfg.PreNotifySecs = [Math]::Max(30, [Math]::Min(120, $legacyMins * 60))
                         }
                     } elseif ($k -eq "NetLimitKB") {
                         $legacyKB = 0
@@ -426,7 +426,7 @@ $colorLightAmber   = [System.Drawing.Color]::FromArgb(255, 210, 75)
 $colorLightRed     = [System.Drawing.Color]::FromArgb(255, 110, 110)
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "⚡ 智慧自動關機助手 v1.6.7 (雙綠燈漏斗積分版)"
+$form.Text = "⚡ 智慧自動關機助手 v1.6.8 (雙綠燈漏斗積分版)"
 $form.ClientSize = New-Object System.Drawing.Size(656, 826)
 $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
 $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedSingle
@@ -848,8 +848,8 @@ $numNotifySecs = New-Object System.Windows.Forms.NumericUpDown
 $numNotifySecs.Location = New-Object System.Drawing.Point(374, 55)
 $numNotifySecs.Size = New-Object System.Drawing.Size(58, 24)
 $numNotifySecs.Font = $fontMain
-$numNotifySecs.Minimum = 15
-$numNotifySecs.Maximum = 600
+$numNotifySecs.Minimum = 30
+$numNotifySecs.Maximum = 120
 $numNotifySecs.Value = 60
 $grpSys.Controls.Add($numNotifySecs)
 
@@ -926,7 +926,7 @@ $lnkAuthor.Location = New-Object System.Drawing.Point(12, 792)
 $lnkAuthor.Size = New-Object System.Drawing.Size(632, 22)
 $lnkAuthor.Font = $fontSmall
 $lnkAuthor.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
-$authorText = "⚡ Designed by fan666rog   |   GitHub 專案主頁   |   v1.6.7 精簡狀態機穩定版"
+$authorText = "⚡ Designed by fan666rog   |   GitHub 專案主頁   |   v1.6.8 精簡狀態機穩定版"
 $lnkAuthor.Text = $authorText
 $lnkAuthor.ForeColor = [System.Drawing.Color]::DimGray
 $lnkAuthor.LinkColor = [System.Drawing.Color]::FromArgb(0, 102, 204)
@@ -958,7 +958,7 @@ function Set-TrayText([string]$txt) {
     try { $notifyIcon.Text = $txt } catch {}
 }
 
-Set-TrayText "智慧自動關機助手 v1.6.7 - 待命中"
+Set-TrayText "智慧自動關機助手 v1.6.8 - 待命中"
 
 $ctxMenu = New-Object System.Windows.Forms.ContextMenuStrip
 $miShow = $ctxMenu.Items.Add("顯示主視窗")
@@ -1190,7 +1190,7 @@ function Apply-ConfigToUI {
         $numNet.Value                = [Math]::Max(1, [Math]::Min(9999, $script:cfg.NetLimitVal))
         $chkPowerReq.Checked         = $script:cfg.CheckPowerReq
         $cmbAction.SelectedIndex     = [Math]::Max(0, [Math]::Min(3, $script:cfg.ActionType))
-        $numNotifySecs.Value         = [Math]::Max(15, [Math]::Min(600, $script:cfg.PreNotifySecs))
+        $numNotifySecs.Value         = [Math]::Max([int]$numNotifySecs.Minimum, [Math]::Min([int]$numNotifySecs.Maximum, $script:cfg.PreNotifySecs))
         $chkFallbackShutdown.Checked = $script:cfg.FallbackToShutdown
         $chkForceBlocked.Checked     = $script:cfg.ForceBlockedAct
         $chkAutoStartup.Checked      = ($script:cfg.Mode -eq "C") -or $script:cfg.AutoStartup
@@ -1385,7 +1385,7 @@ function Update-EngineTick([bool]$isInitialSync = $false, [bool]$allowShortAlert
                     if ($now -ge $script:state.TargetTime) {
                         Stop-ShutdownTask
                         Set-SingleStatus "○ 待命中 (系統喚醒，原排程時間已過已自動取消)" $colorLightAmber
-                        Set-TrayText "智慧自動關機助手 v1.6.7 - 待命中 (排程已過期)"
+                        Set-TrayText "智慧自動關機助手 v1.6.8 - 待命中 (排程已過期)"
                         return
                     } else {
                         $script:state.WakeGuardRolledOver = $false
@@ -1493,7 +1493,10 @@ function Update-EngineTick([bool]$isInitialSync = $false, [bool]$allowShortAlert
     # 【狀態 3：Alerting 強制最後防誤殺確認視窗倒數】
     if ($script:state.EngineState -eq "Alerting") {
         if ($script:state.AlertTriggerReason -eq "Smart") {
-            $minHoldScore    = [int][Math]::Floor($targetScore * 0.9)
+            $byNotifyCap     = [Math]::Min(75, [Math]::Max(10, [int][Math]::Floor($notifyBufferSec * 0.75)))
+            $byTargetCap     = [int][Math]::Floor($targetScore * 0.5)
+            $holdDropLimit   = [Math]::Min($byNotifyCap, $byTargetCap)
+            $minHoldScore    = [Math]::Max(1, $targetScore - $holdDropLimit)
             $alertElapsedSec = ($now - $script:state.AlertStartTime).TotalSeconds
             $hasNewUserInput = $hasInputSinceLastTick -or ($userIdleSec -le $alertElapsedSec)
             if ($hasNewUserInput -or $script:state.IdleBucketScore -lt $minHoldScore) {
@@ -1705,7 +1708,7 @@ function Stop-ShutdownTask {
     Update-ModeUIState
     Update-ActionComboBoxItems
     Set-SingleStatus "○ 待命中 (任務已取消 / 停止)" $colorLightGreen
-    Set-TrayText "智慧自動關機助手 v1.6.7 - 待命中"
+    Set-TrayText "智慧自動關機助手 v1.6.8 - 待命中"
 }
 
 function Execute-FinalSystemAction {
@@ -1845,7 +1848,7 @@ function Execute-FinalSystemAction {
         if ($script:cfg.Mode -ne "C") {
             $okActName = if ($effectiveType -eq 2) { "睡眠" } else { "休眠" }
             Set-SingleStatus "○ 待命中 (上次排程【$okActName】已執行完畢)" $colorLightGreen
-            Set-TrayText "智慧自動關機助手 v1.6.7 - 待命中"
+            Set-TrayText "智慧自動關機助手 v1.6.8 - 待命中"
         }
     }
 }
@@ -2022,7 +2025,7 @@ if ($script:cfg.IsRunning) {
                 Save-IniConfig $script:cfg
                 Update-EngineTick $true
                 Set-SingleStatus "○ 待命中 (上次排程時間已過，已自動取消任務)" $colorLightAmber
-                Set-TrayText "智慧自動關機助手 v1.6.7 - 待命中 (上次排程已過期)"
+                Set-TrayText "智慧自動關機助手 v1.6.8 - 待命中 (上次排程已過期)"
             }
         } else {
             $script:cfg.IsRunning       = $false

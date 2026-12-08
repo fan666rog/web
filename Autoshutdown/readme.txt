@@ -1,4 +1,4 @@
-# ⚡ 智慧自動關機助手 (AutoShutdown Helper) v1.6.7
+# ⚡ 智慧自動關機助手 (AutoShutdown Helper) v1.6.8
 
 Windows **純綠色、免安裝、單一腳本圖形化自動關機工具**。
 
@@ -93,9 +93,11 @@ Windows **純綠色、免安裝、單一腳本圖形化自動關機工具**。
 ## 👤 作者與專案資訊
 
 * **Designed & Shared by:** [fan666rog](https://github.com/fan666rog/web/tree/main/Autoshutdown)
-* **Version:** v1.6.7
+* **Version:** v1.6.8
 
 更新：
+V1.6.8 2026/1208 優化積分漏斗演算法，在一些極端的數值設定下比較不會誤判。
+
 V1.6.7 2026/1119 更新一些極端狀況的小BUG，這次用Neon這個模型HIGH模式來檢查的。
 
 V1.6.6 2026/1118 更新了一些小瑕疵和一些屬於比較極端狀況出現的小問題。加強部分原視窗介面語意。

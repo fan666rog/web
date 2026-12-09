@@ -839,13 +839,13 @@ $grpSys.Controls.Add($lblPwrCaps)
 
 $lblPreNotify = New-Object System.Windows.Forms.Label
 $lblPreNotify.Location = New-Object System.Drawing.Point(16, 58)
-$lblPreNotify.Size = New-Object System.Drawing.Size(354, 22)
+$lblPreNotify.Size = New-Object System.Drawing.Size(292, 22)
 $lblPreNotify.Font = $fontMain
-$lblPreNotify.Text = "• 條件就緒後，強制跳出最後防誤殺確認視窗，倒數："
+$lblPreNotify.Text = "• 條件就緒後，防誤殺確認視窗倒數："
 $grpSys.Controls.Add($lblPreNotify)
 
 $numNotifySecs = New-Object System.Windows.Forms.NumericUpDown
-$numNotifySecs.Location = New-Object System.Drawing.Point(374, 55)
+$numNotifySecs.Location = New-Object System.Drawing.Point(310, 55)
 $numNotifySecs.Size = New-Object System.Drawing.Size(58, 24)
 $numNotifySecs.Font = $fontMain
 $numNotifySecs.Minimum = 30
@@ -854,10 +854,10 @@ $numNotifySecs.Value = 60
 $grpSys.Controls.Add($numNotifySecs)
 
 $lblNotM = New-Object System.Windows.Forms.Label
-$lblNotM.Location = New-Object System.Drawing.Point(438, 58)
-$lblNotM.Size = New-Object System.Drawing.Size(182, 22)
+$lblNotM.Location = New-Object System.Drawing.Point(372, 58)
+$lblNotM.Size = New-Object System.Drawing.Size(250, 22)
 $lblNotM.Font = $fontMain
-$lblNotM.Text = "秒 (動滑鼠自動暫緩本次)"
+$lblNotM.Text = "秒 (30~120，動滑鼠自動暫緩)"
 $grpSys.Controls.Add($lblNotM)
 
 $chkFallbackShutdown = New-Object System.Windows.Forms.CheckBox
@@ -1240,9 +1240,9 @@ function Update-ModeUIState {
         }
 
         if ($rbModeD.Checked -or $chkDelayIfBusy.Checked) {
-            $lblNotM.Text = "秒 (動滑鼠自動暫緩本次)"
+            $lblNotM.Text = "秒 (30~120，動滑鼠自動暫緩)"
         } else {
-            $lblNotM.Text = "秒 (嚴格模式需按按鈕取消)"
+            $lblNotM.Text = "秒 (30~120，嚴格模式需按鈕取消)"
         }
 
         if (-not $isTaskActive -and (Test-Path $iniPath)) {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>打磚塊 2.5D - Cyber Neon Arcade V3.0</title>
+    <title>打磚塊 2.5D - Cyber Neon Arcade V3.1</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 -->
@@ -146,6 +146,7 @@
             box-shadow: 0 0 24px rgba(255, 42, 133, 0.75);
         }
 
+        /* Dedicated Mobile Portrait Thumb Slide-Pad */
         #mobile-controls {
             display: none;
         }
@@ -153,6 +154,67 @@
             #mobile-controls {
                 display: flex;
             }
+        }
+
+        .slide-pad {
+            position: relative;
+            background: linear-gradient(180deg, rgba(10, 18, 42, 0.82), rgba(5, 10, 26, 0.92));
+            border: 2px solid rgba(0, 240, 255, 0.45);
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.16), inset 0 0 18px rgba(0, 240, 255, 0.08);
+            touch-action: none;
+            overflow: hidden;
+        }
+
+        .slide-track {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 50%;
+            height: 4px;
+            transform: translateY(-50%);
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(0, 240, 255, 0.15), rgba(0, 240, 255, 0.65), rgba(0, 240, 255, 0.15));
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+            pointer-events: none;
+        }
+
+        .slide-knob {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 58px;
+            height: 30px;
+            transform: translate(-50%, -50%);
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.45), rgba(56, 189, 248, 0.75));
+            border: 2px solid #e0faff;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.85);
+            pointer-events: none;
+            transition: background 0.12s ease;
+        }
+
+        .slide-pad.active .slide-knob {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.75), rgba(255, 255, 255, 0.9));
+            box-shadow: 0 0 24px rgba(0, 240, 255, 1);
+        }
+
+        /* Portrait Slim UI: hide bulky desktop header/footer to maximize 3D playfield */
+        body.portrait-ui {
+            padding: 6px 6px 8px 6px !important;
+            gap: 6px !important;
+        }
+        body.portrait-ui #desktop-header,
+        body.portrait-ui #desktop-footer {
+            display: none !important;
+        }
+        body.portrait-ui #game-stage {
+            border-radius: 12px;
+        }
+        body.portrait-ui #mobile-controls {
+            display: flex !important;
+        }
+        body.portrait-ui #hud-compact-actions {
+            display: flex !important;
         }
 
         .cyber-scroll::-webkit-scrollbar {
@@ -170,8 +232,8 @@
 </head>
 <body class="flex flex-col items-center justify-between px-2.5 py-2 sm:px-5 sm:py-3 gap-2">
 
-    <!-- Header Bar -->
-    <header class="w-full max-w-[1040px] flex items-center justify-between gap-2 shrink-0">
+    <!-- Header Bar (Desktop / Landscape) -->
+    <header id="desktop-header" class="w-full max-w-[1040px] flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.3)]">
                 <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -223,17 +285,25 @@
                     </div>
                     <div id="hud-combo-pill" class="hidden glass-panel px-2.5 py-1 rounded-xl border-amber-400/50 bg-amber-500/15">
                         <span id="hud-combo-text" class="font-cyber text-xs sm:text-sm font-bold text-amber-300">COMBO x2</span>
-                    </div>
-                </div>
-
-                <div class="glass-panel px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-xl flex items-center gap-1.5">
-                    <span class="text-[11px] sm:text-xs text-slate-400 font-semibold mr-1">生命</span>
-                    <div id="hud-lives" class="flex items-center gap-1.5"></div>
                 </div>
             </div>
 
-            <div id="hud-powerups" class="flex items-center gap-1.5 flex-wrap"></div>
+            <div class="flex items-center gap-1.5">
+                <div class="glass-panel px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-xl flex items-center gap-1.5">
+                    <span class="text-[11px] sm:text-xs text-slate-400 font-semibold mr-0.5 hidden sm:inline">生命</span>
+                    <div id="hud-lives" class="flex items-center gap-1.5"></div>
+                </div>
+                <!-- Compact Portrait Action Buttons -->
+                <div id="hud-compact-actions" class="hidden items-center gap-1 pointer-events-auto">
+                    <button id="hud-pause-btn" title="暫停" class="w-8 h-8 rounded-xl glass-panel text-cyan-200 text-xs font-bold flex items-center justify-center cursor-pointer">⏸</button>
+                    <button id="hud-audio-btn" title="音效" class="w-8 h-8 rounded-xl glass-panel text-cyan-200 text-xs font-bold flex items-center justify-center cursor-pointer">🔊</button>
+                    <button id="hud-help-btn" title="說明" class="w-8 h-8 rounded-xl glass-panel text-cyan-300 text-sm font-bold flex items-center justify-center cursor-pointer">?</button>
+                </div>
+            </div>
         </div>
+
+        <div id="hud-powerups" class="flex items-center gap-1.5 flex-wrap"></div>
+    </div>
 
         <!-- Ready Banner -->
         <div id="ready-banner" class="hidden absolute inset-x-0 bottom-6 sm:bottom-10 z-20 flex flex-col items-center pointer-events-none transition-opacity duration-200">
@@ -247,10 +317,10 @@
         <div id="state-overlay" class="absolute inset-0 z-30 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="glass-panel w-full max-w-md rounded-2xl p-6 sm:p-7 text-center border-cyan-400/40 shadow-[0_0_40px_rgba(0,240,255,0.22)]">
                 <div id="overlay-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-3 bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
-                    CYBER ARCADE V3.0
+                    CYBER ARCADE V3.1
                 </div>
                 <h2 id="overlay-title" class="text-2xl sm:text-3xl font-extrabold text-white neon-text-cyan mb-2">打磚塊 2.5D</h2>
-                <p id="overlay-desc" class="text-sm sm:text-base text-slate-300 mb-5">科幻弧形護盾艇 × 倒角立體磚塊 × 流暢三層削球物理</p>
+                <p id="overlay-desc" class="text-sm sm:text-base text-slate-300 mb-5">科幻弧形護盾艇 × 倒角立體磚塊 × 雙模式自適應桌台</p>
 
                 <div id="overlay-stats" class="hidden grid grid-cols-2 gap-3 mb-6">
                     <div class="bg-slate-900/70 border border-slate-700/70 rounded-xl p-3">
@@ -271,43 +341,44 @@
                         重新開始
                     </button>
                 </div>
+                <p class="mt-4 text-[11px] text-slate-400/90">
+                    &copy; 2026 <a href="https://github.com/fan666rog/web" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:underline">fan666rog</a> &amp; Gemini. All Rights Reserved. V3.1
+                </p>
             </div>
         </div>
     </main>
 
-    <!-- Mobile / Touch Controls -->
-    <div id="mobile-controls" class="w-full max-w-[1040px] items-center justify-between gap-3 pt-0.5 shrink-0">
-        <button id="left-btn" class="touch-btn flex-1 h-14 sm:h-16 rounded-2xl text-2xl font-bold flex items-center justify-center" aria-label="向左移動">
-            &#9664;
-        </button>
-        <button id="launch-btn" class="touch-btn touch-btn-launch w-24 sm:w-28 h-14 sm:h-16 rounded-2xl text-xl font-bold flex flex-col items-center justify-center leading-none" aria-label="發射球或雷射">
+    <!-- Mobile / Touch Dedicated Bottom Thumb Slide-Pad & Launch Button -->
+    <div id="mobile-controls" class="w-full max-w-[1040px] items-center justify-between gap-2.5 pt-0.5 shrink-0">
+        <div id="thumb-slide-pad" class="slide-pad flex-1 h-14 sm:h-16 rounded-2xl flex items-center justify-center" aria-label="左右滑動控制球拍">
+            <div class="slide-track"></div>
+            <div id="thumb-knob" class="slide-knob"></div>
+            <span class="relative z-10 text-[10px] tracking-widest uppercase text-cyan-200/55 font-semibold pointer-events-none select-none">◀ 滑動控制護盾 ▶</span>
+        </div>
+        <button id="launch-btn" class="touch-btn touch-btn-launch w-20 sm:w-24 h-14 sm:h-16 rounded-2xl text-xl font-bold flex flex-col items-center justify-center leading-none shrink-0" aria-label="發射球或雷射">
             <span>&#9650;</span>
             <span class="text-[10px] tracking-wider mt-0.5 font-semibold">發射</span>
         </button>
-        <button id="right-btn" class="touch-btn flex-1 h-14 sm:h-16 rounded-2xl text-2xl font-bold flex items-center justify-center" aria-label="向右移動">
-            &#9654;
-        </button>
     </div>
 
-    <!-- Footer -->
-    <footer class="w-full max-w-[1040px] text-center text-[11px] sm:text-xs text-slate-400 shrink-0 pb-0.5">
-        <p>&copy; 2026 <a href="https://github.com/fan666rog/web" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-200 hover:underline font-semibold">fan666rog</a> &amp; Gemini. All Rights Reserved. V3.0</p>
+    <!-- Footer (Desktop / Landscape) -->
+    <footer id="desktop-footer" class="w-full max-w-[1040px] text-center text-[11px] sm:text-xs text-slate-400 shrink-0 pb-0.5">
+        <p>&copy; 2026 <a href="https://github.com/fan666rog/web" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-200 hover:underline font-semibold">fan666rog</a> &amp; Gemini. All Rights Reserved. V3.1</p>
     </footer>
 
     <!-- Help Modal -->
     <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
         <div class="glass-panel w-full max-w-lg max-h-[85dvh] rounded-2xl p-5 sm:p-6 relative flex flex-col border-cyan-400/40 shadow-[0_0_45px_rgba(0,240,255,0.2)]">
             <div class="flex items-center justify-between pb-3 border-b border-slate-700/70">
-                <h2 class="text-xl font-extrabold text-white neon-text-cyan">遊戲說明｜V3.0 弧面物理與造型升級</h2>
+                <h2 class="text-xl font-extrabold text-white neon-text-cyan">遊戲說明｜V3.1 雙模式自適應版</h2>
                 <button id="close-modal-btn" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white text-xl leading-none flex items-center justify-center cursor-pointer">&times;</button>
             </div>
 
             <div class="overflow-y-auto cyber-scroll pr-1.5 mt-3 space-y-4 text-sm text-slate-300 leading-relaxed">
                 <section>
                     <h3 class="text-cyan-300 font-bold mb-1">【滑動削球與弧面反彈技巧】</h3>
-                    <p>V3.0 採用<strong class="text-white">「慣性混合＋弧面法線＋滑動削球」</strong>三層物理：</p>
-                    <ul class="space-y-1 list-disc list-inside mt-1 text-xs sm:text-sm">
-                        <li><strong class="text-cyan-200">自然斜角順彈</strong>：高速斜球撞到護盾中段時會順著慣性流暢反射。</li>
+                    <p>V3.1 採用<strong class="text-white">「慣性混合＋弧面法線＋滑動削球」</strong>三層物理，並依螢幕比例自動切換電腦寬桌台與手機直向街機桌台：</p>
+                    <ul class="space-y-1 list-disc list-inside mt-1">
                         <li><strong class="text-cyan-200">滑動削球與微弧線</strong>：接球瞬間快速橫向滑動球拍，可賦予球體切角與輕微香蕉球弧線（Spin），精準繞過鋼鐵牆！</li>
                         <li><strong class="text-cyan-200">圓角翼端</strong>：球拍兩端為圓角緩衝頭，邊緣救球更順滑。</li>
                     </ul>
@@ -317,7 +388,7 @@
                     <h3 class="text-cyan-300 font-bold mb-1">【操作方式】</h3>
                     <ul class="space-y-1 list-disc list-inside">
                         <li><strong class="text-white">電腦端</strong>：<code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-200">←</code> <code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-200">→</code> 或 <code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-200">A</code> <code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-200">D</code> 移動，<code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-200">空白鍵</code> 發射球／雷射，<code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-200">P</code> 暫停。亦支援滑鼠直接拖曳。</li>
-                        <li><strong class="text-white">手機／觸控端</strong>：使用下方按鈕，或直接在遊戲畫面上左右滑動拖曳護盾艇。</li>
+                        <li><strong class="text-white">手機／觸控端</strong>：在底部專屬<strong class="text-cyan-200">滑控板</strong>左右滑動控制護盾（完全不擋視線），點擊右側發射鈕發射球或雷射；亦可直接拖曳畫面。</li>
                     </ul>
                 </section>
 
@@ -349,6 +420,10 @@
                         </ul>
                     </div>
                 </section>
+
+                <div class="pt-2 border-t border-slate-700/70 text-center text-xs text-slate-400">
+                    &copy; 2026 <a href="https://github.com/fan666rog/web" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:underline font-semibold">fan666rog</a> &amp; Gemini. All Rights Reserved. V3.1
+                </div>
             </div>
         </div>
     </div>
@@ -356,7 +431,8 @@
     <script>
         /**
          * ============================================================================
-         * 打磚塊 2.5D (V3.0 Cyber-Neon Arcade Edition)
+         * 打磚塊 2.5D (V3.1 Cyber-Neon Arcade Edition)
+         * Dual-Mode Adaptive Aspect Ratio (Desktop Landscape + Mobile Portrait Arcade)
          * Sculpted Beveled Geometry + Matched Hitboxes + 3-Layer Curved Paddle Physics
          * ============================================================================
          */
@@ -364,24 +440,54 @@
             'use strict';
 
             // ========================================================================
-            // 1. CONSTANTS & ARENA CONFIGURATION
+            // 1. DUAL-MODE ARENA PRESETS & CONFIGURATION
             // ========================================================================
-            const ARENA = {
-                WIDTH: 24,          // X: -12 to +12
-                HALF_W: 12,
-                DEPTH: 16,          // Z: -8 (top) to +8 (bottom)
-                HALF_D: 8,
-                PADDLE_Z: 6.85,
-                HAZARD_Z: 7.82,
-                BALL_RADIUS: 0.38,
-                BASE_BALL_SPEED: 11.4,
-                PADDLE_BASE_W: 4.1,
-                PADDLE_H: 0.46,
-                PADDLE_D: 0.72,
-                PADDLE_ARC_DEPTH: 0.28, // Forward curve of the shield hull
-                PADDLE_SPEED: 17.0,
-                POWERUP_DURATION: 10000
+            const MODE_PRESETS = {
+                landscape: {
+                    WIDTH: 24,
+                    HALF_W: 12,
+                    DEPTH: 16,
+                    HALF_D: 8,
+                    PADDLE_Z: 6.85,
+                    HAZARD_Z: 7.82,
+                    BALL_RADIUS: 0.38,
+                    BASE_BALL_SPEED: 11.4,
+                    PADDLE_BASE_W: 4.1,
+                    PADDLE_H: 0.46,
+                    PADDLE_D: 0.72,
+                    PADDLE_ARC_DEPTH: 0.28,
+                    PADDLE_SPEED: 17.0,
+                    POWERUP_DURATION: 10000
+                },
+                portrait: {
+                    WIDTH: 15,
+                    HALF_W: 7.5,
+                    DEPTH: 20,
+                    HALF_D: 10,
+                    PADDLE_Z: 8.45,
+                    HAZARD_Z: 9.65,
+                    BALL_RADIUS: 0.36,
+                    BASE_BALL_SPEED: 11.8,
+                    PADDLE_BASE_W: 3.25,
+                    PADDLE_H: 0.46,
+                    PADDLE_D: 0.72,
+                    PADDLE_ARC_DEPTH: 0.24,
+                    PADDLE_SPEED: 14.5,
+                    POWERUP_DURATION: 10000
+                }
             };
+
+            let activeTableMode = window.innerWidth < window.innerHeight ? 'portrait' : 'landscape';
+            const ARENA = { ...MODE_PRESETS[activeTableMode] };
+
+            function detectViewportMode() {
+                return window.innerWidth < window.innerHeight ? 'portrait' : 'landscape';
+            }
+
+            function syncViewportUI() {
+                const isPortraitUI = detectViewportMode() === 'portrait';
+                document.body.classList.toggle('portrait-ui', isPortraitUI);
+            }
 
             const POWERUP_TYPES = {
                 LONGER_PADDLE: 'longer-paddle',
@@ -569,11 +675,14 @@
             const audioIcon = document.getElementById('audio-icon');
             const audioLabel = document.getElementById('audio-label');
             const helpBtn = document.getElementById('help-btn');
+            const hudPauseBtn = document.getElementById('hud-pause-btn');
+            const hudAudioBtn = document.getElementById('hud-audio-btn');
+            const hudHelpBtn = document.getElementById('hud-help-btn');
             const helpModal = document.getElementById('help-modal');
             const closeModalBtn = document.getElementById('close-modal-btn');
 
-            const leftBtn = document.getElementById('left-btn');
-            const rightBtn = document.getElementById('right-btn');
+            const thumbSlidePad = document.getElementById('thumb-slide-pad');
+            const thumbKnob = document.getElementById('thumb-knob');
             const launchBtn = document.getElementById('launch-btn');
 
             // ========================================================================
@@ -783,6 +892,7 @@
             // 5. THREE.JS 2.5D SCENE SETUP
             // ========================================================================
             let scene, camera, renderer;
+            let arenaGroup = null;
             let ballGroup, ballCoreMesh, ballAuraMesh, ballLight, floorReticle;
             let trailMeshes = [];
             const TRAIL_COUNT = 13;
@@ -836,10 +946,21 @@
                 buildStarfield();
                 buildPaddle3D();
                 buildBall3D();
+                syncViewportUI();
                 handleResize();
             }
 
             function buildArena() {
+                if (arenaGroup) {
+                    scene.remove(arenaGroup);
+                    arenaGroup.traverse(obj => {
+                        if (obj.geometry) obj.geometry.dispose();
+                        if (obj.material) obj.material.dispose();
+                    });
+                }
+                arenaGroup = new THREE.Group();
+                scene.add(arenaGroup);
+
                 const floorGeo = new THREE.PlaneGeometry(ARENA.WIDTH + 0.8, ARENA.DEPTH + 0.8);
                 const floorMat = new THREE.MeshStandardMaterial({
                     color: 0x070d1f,
@@ -849,19 +970,19 @@
                 const floor = new THREE.Mesh(floorGeo, floorMat);
                 floor.rotation.x = -Math.PI / 2;
                 floor.position.y = -0.02;
-                scene.add(floor);
+                arenaGroup.add(floor);
 
                 const gridMat = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.14 });
                 const gridPoints = [];
-                for (let x = -ARENA.HALF_W; x <= ARENA.HALF_W; x += 2) {
+                for (let x = -ARENA.HALF_W; x <= ARENA.HALF_W + 0.01; x += 2) {
                     gridPoints.push(new THREE.Vector3(x, 0.005, -ARENA.HALF_D));
                     gridPoints.push(new THREE.Vector3(x, 0.005, ARENA.HALF_D));
                 }
-                for (let z = -ARENA.HALF_D; z <= ARENA.HALF_D; z += 2) {
+                for (let z = -ARENA.HALF_D; z <= ARENA.HALF_D + 0.01; z += 2) {
                     gridPoints.push(new THREE.Vector3(-ARENA.HALF_W, 0.005, z));
                     gridPoints.push(new THREE.Vector3(ARENA.HALF_W, 0.005, z));
                 }
-                scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gridPoints), gridMat));
+                arenaGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gridPoints), gridMat));
 
                 const createRail = (w, h, d, x, z) => {
                     const mat = new THREE.MeshStandardMaterial({
@@ -873,7 +994,7 @@
                     });
                     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
                     mesh.position.set(x, h / 2, z);
-                    scene.add(mesh);
+                    arenaGroup.add(mesh);
                     return { mesh, mat, flash: 0 };
                 };
 
@@ -886,7 +1007,22 @@
                     new THREE.MeshBasicMaterial({ color: 0xff2a55, transparent: true, opacity: 0.55 })
                 );
                 hazardMesh.position.set(0, 0.03, ARENA.HAZARD_Z);
-                scene.add(hazardMesh);
+                arenaGroup.add(hazardMesh);
+            }
+
+            /**
+             * Switches the active 3D table mode between 'landscape' and 'portrait'
+             * only when safe (start screen, level transition, or restart).
+             */
+            function applyArenaMode(targetMode) {
+                if (activeTableMode === targetMode && arenaGroup) return;
+                activeTableMode = targetMode;
+                Object.assign(ARENA, MODE_PRESETS[activeTableMode]);
+                buildArena();
+                if (paddleGroup) {
+                    paddleGroup.position.z = ARENA.PADDLE_Z;
+                }
+                handleResize();
             }
 
             function buildStarfield() {
@@ -1044,17 +1180,42 @@
             }
 
             function handleResize() {
+                syncViewportUI();
                 if (!renderer || !camera) return;
                 const w = threeContainer.clientWidth || 800;
                 const h = threeContainer.clientHeight || 500;
                 const aspect = w / h;
                 camera.aspect = aspect;
 
-                const targetAspect = 1.5;
-                const scaleFactor = aspect < targetAspect ? (targetAspect / aspect) * 0.96 : 1.0;
-                baseCamPos.set(0, 20.4 * scaleFactor, 11.2 * scaleFactor);
-                camTarget.set(0, -0.45, 0.35);
+                // Mathematical dynamic camera framing so left/right neon walls fit ~94%-96% of screen width
+                // without clipping on any phone (16:9, 19.5:9, 20:9) or desktop viewport.
+                const vFovRad = (camera.fov * Math.PI) / 180;
+                const tanHalfV = Math.tan(vFovRad / 2);
+                const tanHalfH = tanHalfV * aspect;
 
+                const isPortraitTable = activeTableMode === 'portrait';
+                // Steeper ~70°俯視 angle in portrait mode so top bricks stay large and clear
+                const elevAngle = isPortraitTable ? (70 * Math.PI / 180) : (61 * Math.PI / 180);
+                const sinE = Math.sin(elevAngle);
+                const cosE = Math.cos(elevAngle);
+
+                // Required distance to fit full table width (including neon rails) at ~95% viewport width
+                const targetW = ARENA.WIDTH + 1.05;
+                const distForWidth = (targetW / 2) / (tanHalfH * 0.95);
+
+                // Required distance to fit full table depth cleanly inside vertical view
+                const targetD = ARENA.DEPTH + 1.8;
+                const distForDepth = ((targetD / 2) * sinE) / (tanHalfV * 0.92);
+
+                const dist = Math.max(distForWidth, distForDepth);
+
+                // Slight upward table framing in portrait mode to keep bottom area airy above slide-pad
+                const lookZ = isPortraitTable ? 0.45 : 0.35;
+                camTarget.set(0, -0.4, lookZ);
+                baseCamPos.set(0, dist * sinE, lookZ + dist * cosE);
+
+                camera.position.copy(baseCamPos);
+                camera.lookAt(camTarget);
                 camera.updateProjectionMatrix();
                 renderer.setSize(w, h);
             }
@@ -1062,7 +1223,7 @@
             // ========================================================================
             // 6. GAME STATE & ENTITIES
             // ========================================================================
-            let gameState = 'start'; // 'start', 'ready', 'running', 'paused', 'levelClear', 'victory', 'gameOver'
+            let gameState = 'start'; // start | ready | running | paused | levelClear | victory | gameOver
             let level = 1;
             let score = 0;
             let lives = 3;
@@ -1070,52 +1231,101 @@
             let maxCombo = 0;
             let brickCount = 0;
 
+            let bricks = [];
+            let movingRows = [];
+            let powerUps = [];
+            let activePowerUps = {};
+            let lasers = [];
+            let particles = [];
+            let shockwaves = [];
+
             const paddle = {
                 x: 0,
                 prevX: 0,
-                vx: 0,                  // Real-time horizontal velocity for slice friction & banking
+                vx: 0,
                 width: ARENA.PADDLE_BASE_W,
                 targetWidth: ARENA.PADDLE_BASE_W,
-                controlsReversed: false,
-                isSticky: false,
                 ballStuck: true,
                 stuckOffset: 0,
+                controlsReversed: false,
+                isSticky: false,
                 hasLasers: false,
                 laserCooldown: 0,
-                cannonRise: 0,          // Smooth 0..1 animation for rising laser cannons
-                recoil: 0,              // Visual-only backward recoil dip on ball impact
-                shieldFlash: 0          // Visual-only flash on ball impact
+                recoil: 0,
+                shieldFlash: 0,
+                cannonRise: 0
             };
 
             const ball = {
                 x: 0,
-                z: ARENA.PADDLE_Z - ARENA.PADDLE_D / 2 - ARENA.BALL_RADIUS - 0.08,
+                z: 0,
                 vx: 0,
                 vz: 0,
                 speedMultiplier: 1.0,
-                spin: 0,                // Subtle Magnus curve from fast paddle slicing
+                spin: 0,
                 spinTimer: 0,
-                squash: 0,              // Visual squash-and-stretch on impact
+                squash: 0,
                 history: []
             };
 
-            let bricks = [];
-            let movingRows = [];
-            let powerUps = [];
-            let lasers = [];
-            let particles = [];
-            let shockwaves = [];
-            let activePowerUps = {};
-
-            let leftPressed = false;
             let rightPressed = false;
+            let leftPressed = false;
             let isPointerDragging = false;
             let lastTime = 0;
 
             // ========================================================================
-            // 7. THREE UPGRADED LEVELS
+            // 7. THREE UPGRADED LEVELS (LANDSCAPE 10-COL & PORTRAIT 7-COL)
             // ========================================================================
-            function getLevelDefinition(lvl) {
+            function getLevelDefinition(lvl, mode = activeTableMode) {
+                const pool = Object.values(POWERUP_TYPES);
+                const pickPowerUp = (chance) => Math.random() < chance ? pool[Math.floor(Math.random() * pool.length)] : null;
+
+                if (mode === 'portrait') {
+                    if (lvl === 1) {
+                        // 第 1 關｜霓虹金字塔 (7-col Portrait Arcade)
+                        return {
+                            cols: 7,
+                            layout: [
+                                [0, 0, 0, 2, 0, 0, 0],
+                                [0, 0, 2, { t: 'B' }, 2, 0, 0],
+                                [0, 1, { t: 2, p: POWERUP_TYPES.LONGER_PADDLE }, 1, { t: 2, p: POWERUP_TYPES.LASER_PADDLE }, 1, 0],
+                                [1, 1, 1, { t: 1, p: POWERUP_TYPES.STICKY_PADDLE }, 1, 1, 1],
+                                [1, { t: 1, p: POWERUP_TYPES.LONGER_PADDLE }, 1, 1, 1, 1, 1]
+                            ],
+                            movingRowIndex: -1
+                        };
+                    }
+
+                    if (lvl === 2) {
+                        // 第 2 關｜鋼鐵要塞 (7-col Portrait Arcade)
+                        return {
+                            cols: 7,
+                            layout: [
+                                [3, { t: 3, p: POWERUP_TYPES.LASER_PADDLE }, 2, 3, 2, { t: 3, p: POWERUP_TYPES.LONGER_PADDLE }, 3],
+                                [{ t: 'B' }, 2, { t: 2, p: POWERUP_TYPES.SHORTER_PADDLE }, 2, { t: 2, p: POWERUP_TYPES.FAST_BALL }, 2, { t: 'B' }],
+                                [1, 2, 2, 2, 2, 2, 1],
+                                ['S', 'S', 0, { t: 1, p: POWERUP_TYPES.STICKY_PADDLE }, 0, 'S', 'S'],
+                                [1, 1, 0, { t: 1, p: POWERUP_TYPES.REVERSE_CONTROLS }, 0, 1, 1]
+                            ],
+                            movingRowIndex: -1
+                        };
+                    }
+
+                    // 第 3 關｜賽博核心矩陣 (7-col Portrait Arcade with patrolling row)
+                    return {
+                        cols: 7,
+                        layout: [
+                            [3, { t: 3, p: POWERUP_TYPES.LASER_PADDLE }, 3, 3, 3, { t: 3, p: POWERUP_TYPES.LONGER_PADDLE }, 3],
+                            [{ t: 'B' }, 2, 2, 3, 2, 2, { t: 'B' }],
+                            ['S', { t: 2, p: pickPowerUp(0.85) }, 2, 3, 2, { t: 2, p: pickPowerUp(0.85) }, 'S'],
+                            [0, 2, { t: 1, p: POWERUP_TYPES.STICKY_PADDLE }, 2, { t: 1, p: POWERUP_TYPES.FAST_BALL }, 2, 0],
+                            [1, { t: 1, p: POWERUP_TYPES.REVERSE_CONTROLS }, 1, 0, 1, { t: 1, p: POWERUP_TYPES.SHORTER_PADDLE }, 1]
+                        ],
+                        movingRowIndex: 3
+                    };
+                }
+
+                // Desktop Landscape Layouts (9-col / 10-col)
                 if (lvl === 1) {
                     // 第 1 關｜霓虹金字塔
                     return {
@@ -1147,8 +1357,6 @@
                 }
 
                 // 第 3 關｜賽博核心矩陣 (with patrolling row)
-                const pool = Object.values(POWERUP_TYPES);
-                const pickPowerUp = (chance) => Math.random() < chance ? pool[Math.floor(Math.random() * pool.length)] : null;
                 return {
                     cols: 10,
                     layout: [
@@ -1200,26 +1408,27 @@
                 clearSceneEntities();
                 brickCount = 0;
 
-                const def = getLevelDefinition(lvl);
+                const def = getLevelDefinition(lvl, activeTableMode);
                 const rows = def.layout.length;
                 const cols = def.cols;
 
-                const marginX = 1.25;
-                const gapX = 0.24;
-                const gapZ = 0.30;
+                const isPortrait = activeTableMode === 'portrait';
+                const marginX = isPortrait ? 0.85 : 1.25;
+                const gapX = isPortrait ? 0.22 : 0.24;
+                const gapZ = isPortrait ? 0.34 : 0.30;
                 const usableW = ARENA.WIDTH - marginX * 2;
                 const brickW = (usableW - gapX * (cols - 1)) / cols;
-                const brickD = 0.90;
+                const brickD = isPortrait ? 1.02 : 0.90;
                 const startX = -usableW / 2 + brickW / 2;
-                const startZ = -ARENA.HALF_D + 1.48;
+                const startZ = -ARENA.HALF_D + (isPortrait ? 1.85 : 1.48);
 
                 if (def.movingRowIndex >= 0) {
                     movingRows.push({
                         rowIndex: def.movingRowIndex,
                         offset: 0,
                         dir: 1,
-                        speed: 2.35,
-                        maxOffset: (brickW + gapX) * 1.85
+                        speed: isPortrait ? 1.9 : 2.35,
+                        maxOffset: (brickW + gapX) * (isPortrait ? 0.92 : 1.85)
                     });
                 }
 
@@ -1696,6 +1905,8 @@
                         onPrimary: () => {
                             level++;
                             hideOverlay();
+                            // Seamlessly adapt to current screen orientation on level transition
+                            applyArenaMode(detectViewportMode());
                             buildLevel(level);
                             resetBallAndPaddle();
                             gameState = 'ready';
@@ -1712,6 +1923,8 @@
                 combo = 0;
                 maxCombo = 0;
                 hideOverlay();
+                // Seamlessly adapt to current screen orientation on restart
+                applyArenaMode(detectViewportMode());
                 buildLevel(level);
                 resetBallAndPaddle();
                 gameState = 'ready';
@@ -1757,6 +1970,7 @@
                 if (gameState === 'running') {
                     gameState = 'paused';
                     pauseIcon.textContent = '▶';
+                    hudPauseBtn.textContent = '▶';
                     showOverlay({
                         badge: 'PAUSED',
                         title: '遊戲暫停',
@@ -1768,9 +1982,11 @@
                             hideOverlay();
                             gameState = 'running';
                             pauseIcon.textContent = '⏸';
+                            hudPauseBtn.textContent = '⏸';
                         },
                         onSecondary: () => {
                             pauseIcon.textContent = '⏸';
+                            hudPauseBtn.textContent = '⏸';
                             restartGame();
                         }
                     });
@@ -1778,6 +1994,7 @@
                     hideOverlay();
                     gameState = 'running';
                     pauseIcon.textContent = '⏸';
+                    hudPauseBtn.textContent = '⏸';
                 }
             }
 
@@ -2178,6 +2395,14 @@
             function syncVisuals(dt, now) {
                 // Sync Composite Curved Paddle
                 paddleGroup.position.x = paddle.x;
+                paddleGroup.position.z = ARENA.PADDLE_Z;
+
+                // Sync Bottom Thumb Slide-Pad Knob position
+                if (thumbKnob) {
+                    const limit = Math.max(0.1, ARENA.HALF_W - paddle.width / 2);
+                    const pct = 50 + (paddle.x / limit) * 38;
+                    thumbKnob.style.left = `${Math.max(12, Math.min(88, pct))}%`;
+                }
 
                 const capR = ARENA.PADDLE_D * 0.44;
                 const innerW = Math.max(0.4, paddle.width - capR * 2);
@@ -2430,19 +2655,41 @@
                     isPointerDragging = false;
                 });
 
-                const bindHoldBtn = (btn, onDown, onUp) => {
-                    const start = (e) => { e.preventDefault(); sfx.unlock(); btn.classList.add('pressed'); onDown(); };
-                    const end = (e) => { e.preventDefault(); btn.classList.remove('pressed'); onUp(); };
-                    btn.addEventListener('touchstart', start, { passive: false });
-                    btn.addEventListener('touchend', end, { passive: false });
-                    btn.addEventListener('touchcancel', end, { passive: false });
-                    btn.addEventListener('mousedown', start);
-                    btn.addEventListener('mouseup', end);
-                    btn.addEventListener('mouseleave', end);
+                // Dedicated Bottom Thumb Slide-Pad (1:1 horizontal tracking without covering paddle/ball)
+                let isSlidePadDragging = false;
+                const updatePaddleFromSlidePad = (clientX) => {
+                    const rect = thumbSlidePad.getBoundingClientRect();
+                    const pad = 24;
+                    const usable = Math.max(1, rect.width - pad * 2);
+                    const norm = Math.max(-1, Math.min(1, ((clientX - rect.left - pad) / usable) * 2 - 1));
+                    const dir = paddle.controlsReversed ? -1 : 1;
+                    const limit = ARENA.HALF_W - paddle.width / 2;
+                    paddle.x = Math.max(-limit, Math.min(limit, norm * dir * limit));
                 };
 
-                bindHoldBtn(leftBtn, () => { leftPressed = true; }, () => { leftPressed = false; });
-                bindHoldBtn(rightBtn, () => { rightPressed = true; }, () => { rightPressed = false; });
+                thumbSlidePad.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    sfx.unlock();
+                    if (gameState !== 'running' && gameState !== 'ready') return;
+                    isSlidePadDragging = true;
+                    thumbSlidePad.classList.add('active');
+                    thumbSlidePad.setPointerCapture(e.pointerId);
+                    updatePaddleFromSlidePad(e.clientX);
+                });
+
+                thumbSlidePad.addEventListener('pointermove', (e) => {
+                    if (!isSlidePadDragging) return;
+                    if (gameState === 'running' || gameState === 'ready') {
+                        updatePaddleFromSlidePad(e.clientX);
+                    }
+                });
+
+                const endSlidePad = () => {
+                    isSlidePadDragging = false;
+                    thumbSlidePad.classList.remove('active');
+                };
+                thumbSlidePad.addEventListener('pointerup', endSlidePad);
+                thumbSlidePad.addEventListener('pointercancel', endSlidePad);
 
                 const onLaunchPress = (e) => {
                     e.preventDefault();
@@ -2453,14 +2700,23 @@
                 launchBtn.addEventListener('touchstart', onLaunchPress, { passive: false });
                 launchBtn.addEventListener('mousedown', onLaunchPress);
 
-                pauseBtn.addEventListener('click', () => { sfx.unlock(); togglePause(); });
-                audioBtn.addEventListener('click', () => {
+                const onTogglePause = () => { sfx.unlock(); togglePause(); };
+                const onToggleAudio = () => {
                     sfx.unlock();
                     const muted = sfx.toggleMute();
-                    audioIcon.textContent = muted ? '🔇' : '🔊';
+                    const icon = muted ? '🔇' : '🔊';
+                    audioIcon.textContent = icon;
+                    hudAudioBtn.textContent = icon;
                     audioLabel.textContent = muted ? '靜音' : '音效開';
-                });
-                helpBtn.addEventListener('click', () => { sfx.unlock(); helpModal.classList.remove('hidden'); });
+                };
+                const onOpenHelp = () => { sfx.unlock(); helpModal.classList.remove('hidden'); };
+
+                pauseBtn.addEventListener('click', onTogglePause);
+                hudPauseBtn.addEventListener('click', onTogglePause);
+                audioBtn.addEventListener('click', onToggleAudio);
+                hudAudioBtn.addEventListener('click', onToggleAudio);
+                helpBtn.addEventListener('click', onOpenHelp);
+                hudHelpBtn.addEventListener('click', onOpenHelp);
                 closeModalBtn.addEventListener('click', () => { helpModal.classList.add('hidden'); });
                 helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
 
